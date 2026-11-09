@@ -51,11 +51,26 @@ include("${CMAKE_CURRENT_LIST_DIR}/../utils/socmake_message.cmake")
 # :type OUTDIR: string path
 # :keyword INJECT_V_FILES: list of Verilog or SV files to be injected into the subsystems.
 # :type INJECT_V_FILES: List[string path]
+# :keyword TMR: generate the TMR version of the SoC from its non-TMR SystemRDL description. The subsystem
+# signals are triplicated, their interfaces are mapped to their TMR counterpart, and the leaf modules are
+# replaced by their TMR definition (<type_name><TMR_SUFFIX>), which must be in the SystemRDL sources of the
+# linked TMR IPs.
+# :type TMR: option
+# :keyword TMR_SUFFIX: suffix appended to the non-TMR type names in TMR mode (default: TMR).
+# :type TMR_SUFFIX: string
+# :keyword INTF_MAP: non-TMR to TMR interface struct mapping overriding the default one declared by the
+# interface nodes (e.g., apb_intf=apb_rt_intf).
+# :type INTF_MAP: List[string]
+# :keyword INTC_PKG: generate the interconnect configuration in a separate <top>_intc_pkg package, so
+# soc_addr_map_pkg only contains the memory map, including the children not present in the design
+# (ispresent = false). The memory map is then the same for all the designs generated from a SystemRDL
+# description (e.g., non-TMR and TMR).
+# :type INTC_PKG: option
 #]]
 function(peakrdl_socgen IP_LIB)
-    set(options USE_INCLUDE GEN_DOT)
-    set(oneValueArgs OUTDIR)
-    set(multiValueArgs INJECT_V_FILES PARAMETERS)
+    set(options USE_INCLUDE GEN_DOT TMR INTC_PKG)
+    set(oneValueArgs OUTDIR TMR_SUFFIX)
+    set(multiValueArgs INJECT_V_FILES PARAMETERS INTF_MAP)
 
     cmake_parse_arguments(
         ARG
@@ -122,6 +137,23 @@ function(peakrdl_socgen IP_LIB)
         unset(ARG_GEN_DOT)
     endif()
 
+    unset(TMR_ARGS)
+    if(ARG_TMR)
+        set(TMR_ARGS --tmr)
+        if(ARG_TMR_SUFFIX)
+            list(APPEND TMR_ARGS --tmr-suffix ${ARG_TMR_SUFFIX})
+        endif()
+        if(ARG_INTF_MAP)
+            list(APPEND TMR_ARGS --intf-map ${ARG_INTF_MAP})
+        endif()
+    endif()
+
+    if(ARG_INTC_PKG)
+        set(ARG_INTC_PKG --intc-pkg)
+    else()
+        unset(ARG_INTC_PKG)
+    endif()
+
     # Used to overwrite the top level parameters
     set(OVERWRITTEN_PARAMETERS "")
     if(ARG_PARAMETERS)
@@ -174,7 +206,10 @@ function(peakrdl_socgen IP_LIB)
         ${ARG_USE_INCLUDE}
         ${ARG_INJECT_V_FILES}
         ${ARG_GEN_DOT}
+        ${ARG_INTC_PKG}
         ${OVERWRITTEN_PARAMETERS}
+        # Last because --intf-map takes a variable number of values
+        ${TMR_ARGS}
     )
     set(cmd_lf ${cmd} --list-files)
 
