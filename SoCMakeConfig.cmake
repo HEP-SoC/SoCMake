@@ -75,6 +75,12 @@ include("${CMAKE_CURRENT_LIST_DIR}/cmake/peakrdl/peakrdl_dump.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/systemrdl/desyrdl.cmake")
 
 # ====================================
+# ======== XactFlow ==================
+# ====================================
+
+include("${CMAKE_CURRENT_LIST_DIR}/cmake/xactflow/xactflow.cmake")
+
+# ====================================
 # ======== FPGA ======================
 # ====================================
 
