@@ -61,6 +61,9 @@ include("${CMAKE_CURRENT_LIST_DIR}/../utils/socmake_message.cmake")
 # :keyword INTF_MAP: non-TMR to TMR interface struct mapping overriding the default one declared by the
 # interface nodes (e.g., apb_intf=apb_rt_intf).
 # :type INTF_MAP: List[string]
+# :keyword TMR_INTF_PARAMS: values of the TMR interface struct members without non-TMR counterpart, overriding
+# the default value of the TMR interface node (e.g., apb_rt_intf.SECDED_DATA=1).
+# :type TMR_INTF_PARAMS: List[string]
 # :keyword INTC_PKG: generate the interconnect configuration in a separate <top>_intc_pkg package, so
 # soc_addr_map_pkg only contains the memory map, including the children not present in the design
 # (ispresent = false). The memory map is then the same for all the designs generated from a SystemRDL
@@ -70,7 +73,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/../utils/socmake_message.cmake")
 function(peakrdl_socgen IP_LIB)
     set(options USE_INCLUDE GEN_DOT TMR INTC_PKG)
     set(oneValueArgs OUTDIR TMR_SUFFIX)
-    set(multiValueArgs INJECT_V_FILES PARAMETERS INTF_MAP)
+    set(multiValueArgs INJECT_V_FILES PARAMETERS INTF_MAP TMR_INTF_PARAMS)
 
     cmake_parse_arguments(
         ARG
@@ -146,6 +149,9 @@ function(peakrdl_socgen IP_LIB)
         if(ARG_INTF_MAP)
             list(APPEND TMR_ARGS --intf-map ${ARG_INTF_MAP})
         endif()
+        if(ARG_TMR_INTF_PARAMS)
+            list(APPEND TMR_ARGS --tmr-intf-param ${ARG_TMR_INTF_PARAMS})
+        endif()
     endif()
 
     if(ARG_INTC_PKG)
@@ -208,7 +214,7 @@ function(peakrdl_socgen IP_LIB)
         ${ARG_GEN_DOT}
         ${ARG_INTC_PKG}
         ${OVERWRITTEN_PARAMETERS}
-        # Last because --intf-map takes a variable number of values
+        # Last because --intf-map and --tmr-intf-param take a variable number of values
         ${TMR_ARGS}
     )
     set(cmd_lf ${cmd} --list-files)
