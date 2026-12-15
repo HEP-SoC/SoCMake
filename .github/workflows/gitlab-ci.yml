@@ -2,7 +2,7 @@ name: Trigger GitLab CI
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, closed, labeled]
+    types: [opened, synchronize, reopened, labeled]
 
   issue_comment:
     types: [created]
@@ -10,7 +10,6 @@ on:
   push:
     branches:
       - master
-      - develop
     paths-ignore:
       - 'docs/**'
 
@@ -30,21 +29,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check commenter permissions
-        if: github.event_name == 'issue_comment'
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              username: context.payload.comment.user.login,
-            });
-
-            if (!['admin', 'maintain', 'write'].includes(data.permission)) {
-              core.setFailed('User is not a maintainer');
-            }
-
       - name: Check required secrets
         run: |
           set -e
